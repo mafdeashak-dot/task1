@@ -1,11 +1,14 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 
-namespace HeroApp
+namespace HeroSquadManager
 {
     class Hero
     {
-        public string Name;
-        public int Level;
+        public string Name { get; set; }
+        public int Level { get; set; }
 
         public Hero(string name, int level)
         {
@@ -16,16 +19,16 @@ namespace HeroApp
 
     class Squad<T> : IEnumerable<T>
     {
-        private List<T> list = new List<T>();
+        private List<T> items = new List<T>();
 
         public void Add(T item)
         {
-            list.Add(item);
+            items.Add(item);
         }
 
         public IEnumerator<T> GetEnumerator()
         {
-            return list.GetEnumerator();
+            return items.GetEnumerator();
         }
 
         IEnumerator IEnumerable.GetEnumerator()
@@ -41,39 +44,27 @@ namespace HeroApp
             Squad<Hero> squad = new Squad<Hero>();
 
             squad.Add(new Hero("Batman", 70));
-            squad.Add(new Hero("Superman", 90));
-            squad.Add(new Hero("Flash", 40));
+            squad.Add(new Hero("Superman", 95));
 
-            Console.WriteLine("Heroes Level > 50:");
-            foreach (var hero in squad)
+            var strongHeroes = squad.Where(h => h.Level > 50);
+
+            Console.WriteLine("Heroes with Level > 50:");
+            foreach (var hero in strongHeroes)
             {
-                if (hero.Level > 50)
-                {
-                    Console.WriteLine(hero.Name);
-                }
+                Console.WriteLine($"{hero.Name} - {hero.Level}");
             }
 
 
-            Hero found = null;
-
-            foreach (var hero in squad)
+            var foundHero = squad.FirstOrDefault(delegate (Hero h)
             {
-                Func<Hero, bool> check = delegate (Hero h)
-                {
-                    return h.Name == "Batman";
-                };
+                return h.Name == "Batman";
+            });
 
-                if (check(hero))
-                {
-                    found = hero;
-                    break;
-                }
-            }
-
-            if (found != null)
-                Console.WriteLine("Found: " + found.Name);
+            if (foundHero != null)
+                Console.WriteLine($"Found Hero: {foundHero.Name} - {foundHero.Level}");
             else
-                Console.WriteLine("Not Found");
+                Console.WriteLine("Hero not found");
         }
     }
+
 }
